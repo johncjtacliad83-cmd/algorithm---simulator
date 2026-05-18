@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Algorithm Simulator</title>
+
+    <style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg, #0d001f, #1a0033, #2b0052);
+    min-height:100vh;
+    padding:30px;
+    color:#f3e8ff;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    font-size:60px;
+    margin-bottom:10px;
+    color:#c084fc;
+    font-weight:bold;
+}
+
+.subtitle{
+    text-align:center;
+    margin-bottom:40px;
+    font-size:22px;
+    color:#ddd6fe;
+}
+
+.input-container{
+    background: rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+    padding:30px;
+    border-radius:25px;
+    margin-bottom:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+.input-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:25px;
+}
+
+label{
+    display:block;
+    margin-bottom:10px;
+    font-size:24px;
+    font-weight:bold;
+    color:#e9d5ff;
+}
+
+input,
+select{
+    width:100%;
+    padding:18px;
+    border:none;
+    border-radius:15px;
+    background:#140024;
+    color:white;
+    font-size:20px;
+    outline:none;
+    border:2px solid transparent;
+    transition:0.3s;
+}
+
+input:focus,
+select:focus{
+    border:2px solid #a855f7;
+}
+
+.button-group{
+    margin-top:30px;
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+button{
+    border:none;
+    padding:18px 30px;
+    border-radius:15px;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+    color:white;
+}
+
+.simulate-btn{
+    background:linear-gradient(135deg,#7c3aed,#9333ea);
+}
+
+.random-btn{
+    background:linear-gradient(135deg,#9333ea,#c026d3);
+}
+
+.clear-btn{
+    background:linear-gradient(135deg,#dc2626,#ef4444);
+}
+
+button:hover{
+    transform:translateY(-3px);
+    opacity:0.9;
+}
+
+.summary{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:25px;
+    margin-bottom:30px;
+}
+
+.card{
+    background: rgba(255,255,255,0.08);
+    border-radius:25px;
+    padding:40px;
+    text-align:center;
+    border:1px solid rgba(255,255,255,0.1);
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+.card h2{
+    font-size:40px;
+    margin-bottom:20px;
+    color:#f5f3ff;
+}
+
+.card p{
+    font-size:55px;
+    font-weight:bold;
+    color:#c084fc;
+}
+
+.table-container{
+    background: rgba(255,255,255,0.08);
+    border-radius:25px;
+    padding:30px;
+    overflow-x:auto;
+    border:1px solid rgba(255,255,255,0.1);
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+.table-title{
+    font-size:45px;
+    margin-bottom:25px;
+    color:#f5f3ff;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    overflow:hidden;
+    border-radius:15px;
+}
+
+th{
+    background:#5b21b6;
+    color:white;
+    padding:18px;
+    font-size:18px;
+}
+
+td{
+    padding:18px;
+    text-align:center;
+    background:#1e1b4b;
+    border:1px solid #312e81;
+    color:#f3e8ff;
+}
+
+.hit{
+    background:#14532d !important;
+    color:#bbf7d0;
+    font-weight:bold;
+}
+
+.fault{
+    background:#7f1d1d !important;
+    color:#fecaca;
+    font-weight:bold;
+}
+
+.frame-cell{
+    background:#2e1065;
+}
+
+.error{
+    margin-top:15px;
+    color:#fca5a5;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.footer{
+    text-align:center;
+    margin-top:30px;
+    font-size:22px;
+    color:#d8b4fe;
+}
+
+@media(max-width:900px){
+
+    h1{
+        font-size:40px;
+    }
+
+    .input-grid{
+        grid-template-columns:1fr;
+    }
+
+    .summary{
+        grid-template-columns:1fr;
+    }
+
+    .card p{
+        font-size:40px;
+    }
+
+    .table-title{
+        font-size:30px;
+    }
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h1>Algorithm Simulator</h1>
+
+    <div class="input-section">
+
+        <div class="full-width">
+            <label>Reference String</label>
+            <input type="text" id="referenceString" placeholder="Example: 7 0 1 2 0 3 0 4 2 3 0 3 2">
+        </div>
+
+        <div>
+            <label>Number of Frames</label>
+            <input type="number" id="frames" min="1" placeholder="Enter frame count">
+        </div>
+
+        <div>
+            <label>Select Algorithm</label>
+            <select id="algorithm">
+                <option value="FIFO">FIFO</option>
+                <option value="Optimal">Optimal</option>
+                <option value="LRU">LRU</option>
+            </select>
+        </div>
+    </div>
+
+    <button class="simulate-btn" onclick="runSimulation()">Run Simulation</button>
+    <button class="random-btn" onclick="generateRandom()">Generate Random Reference String</button>
+    <button class="clear-btn" onclick="clearAll()">Clear</button>
+
+    <div class="error" id="error"></div>
+
+    <div class="results" id="results"></div>
+</div>
+
+	<div class="footer">
+            John Cj D. Tacliad
+        </div>
+
+<script>
+
+function validateInput(referenceString, frames) {
+    if(referenceString.trim() === '') {
+        return 'Reference string cannot be empty.';
+    }
+
+    if(frames <= 0 || isNaN(frames)) {
+        return 'Please enter a valid number of frames.';
+    }
+
+    const regex = /^\d+(\s+\d+)*$/;
+
+    if(!regex.test(referenceString.trim())) {
+        return 'Reference string must contain only numbers separated by spaces.';
+    }
+
+    return '';
+}
+
+function runSimulation() {
+
+    const referenceString = document.getElementById('referenceString').value;
+    const frames = parseInt(document.getElementById('frames').value);
+    const algorithm = document.getElementById('algorithm').value;
+
+    const errorDiv = document.getElementById('error');
+    const resultsDiv = document.getElementById('results');
+
+    errorDiv.innerHTML = '';
+    resultsDiv.innerHTML = '';
+
+    const validationError = validateInput(referenceString, frames);
+
+    if(validationError !== '') {
+        errorDiv.innerHTML = validationError;
+        return;
+    }
+
+    const pages = referenceString.trim().split(/\s+/).map(Number);
+
+    let result;
+
+    if(algorithm === 'FIFO') {
+        result = fifo(pages, frames);
+    }
+    else if(algorithm === 'Optimal') {
+        result = optimal(pages, frames);
+    }
+    else {
+        result = lru(pages, frames);
+    }
+
+    displayResults(result, frames, algorithm);
+}
+
+function fifo(pages, frameCount) {
+
+    let frames = [];
+    let queueIndex = 0;
+
+    let faults = 0;
+    let hits = 0;
+
+    let steps = [];
+
+    for(let i = 0; i < pages.length; i++) {
+
+        const page = pages[i];
+        let status = '';
+
+        if(frames.includes(page)) {
+            hits++;
+            status = 'Hit';
+        }
+        else {
+            faults++;
+            status = 'Fault';
+
+            if(frames.length < frameCount) {
+                frames.push(page);
+            }
+            else {
+                frames[queueIndex] = page;
+                queueIndex = (queueIndex + 1) % frameCount;
+            }
+        }
+
+        steps.push({
+            page,
+            frames: [...frames],
+            status
+        });
+    }
+
+    return {
+        faults,
+        hits,
+        steps
+    };
+}
+
+function optimal(pages, frameCount) {
+
+    let frames = [];
+
+    let faults = 0;
+    let hits = 0;
+
+    let steps = [];
+
+    for(let i = 0; i < pages.length; i++) {
+
+        const page = pages[i];
+        let status = '';
+
+        if(frames.includes(page)) {
+            hits++;
+            status = 'Hit';
+        }
+        else {
+            faults++;
+            status = 'Fault';
+
+            if(frames.length < frameCount) {
+                frames.push(page);
+            }
+            else {
+
+                let farthest = -1;
+                let replaceIndex = -1;
+
+                for(let j = 0; j < frames.length; j++) {
+
+                    let nextUse = pages.slice(i + 1).indexOf(frames[j]);
+
+                    if(nextUse === -1) {
+                        replaceIndex = j;
+                        break;
+                    }
+
+                    if(nextUse > farthest) {
+                        farthest = nextUse;
+                        replaceIndex = j;
+                    }
+                }
+
+                frames[replaceIndex] = page;
+            }
+        }
+
+        steps.push({
+            page,
+            frames: [...frames],
+            status
+        });
+    }
+
+    return {
+        faults,
+        hits,
+        steps
+    };
+}
+
+function lru(pages, frameCount) {
+
+    let frames = [];
+
+    let faults = 0;
+    let hits = 0;
+
+    let recentUse = {};
+
+    let steps = [];
+
+    for(let i = 0; i < pages.length; i++) {
+
+        const page = pages[i];
+        let status = '';
+
+        if(frames.includes(page)) {
+            hits++;
+            status = 'Hit';
+        }
+        else {
+            faults++;
+            status = 'Fault';
+
+            if(frames.length < frameCount) {
+                frames.push(page);
+            }
+            else {
+
+                let lruPage = frames[0];
+                let minUse = recentUse[lruPage];
+
+                for(let j = 1; j < frames.length; j++) {
+                    if(recentUse[frames[j]] < minUse) {
+                        minUse = recentUse[frames[j]];
+                        lruPage = frames[j];
+                    }
+                }
+
+                const replaceIndex = frames.indexOf(lruPage);
+                frames[replaceIndex] = page;
+            }
+        }
+
+        recentUse[page] = i;
+
+        steps.push({
+            page,
+            frames: [...frames],
+            status
+        });
+    }
+
+    return {
+        faults,
+        hits,
+        steps
+    };
+}
+
+function displayResults(result, frameCount, algorithm) {
+
+    const resultsDiv = document.getElementById('results');
+
+    const totalReferences = result.hits + result.faults;
+    const hitRatio = ((result.hits / totalReferences) * 100).toFixed(2);
+
+    let html = `
+
+        <h2>${algorithm} Simulation Results</h2>
+
+        <div class="summary">
+            <div class="card">
+                <h2>Page Faults</h2>
+                <p>${result.faults}</p>
+            </div>
+
+            <div class="card">
+                <h2>Page Hits</h2>
+                <p>${result.hits}</p>
+            </div>
+
+            <div class="card">
+                <h2>Hit Ratio</h2>
+                <p>${hitRatio}%</p>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Step</th>
+                    <th>Reference</th>
+    `;
+
+    for(let i = 0; i < frameCount; i++) {
+        html += `<th>Frame ${i + 1}</th>`;
+    }
+
+    html += `
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    result.steps.forEach((step, index) => {
+
+        html += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${step.page}</td>
+        `;
+
+        for(let i = 0; i < frameCount; i++) {
+            html += `
+                <td class="frame-cell">
+                    ${step.frames[i] !== undefined ? step.frames[i] : '-'}
+                </td>
+            `;
+        }
+
+        html += `
+                <td class="${step.status === 'Hit' ? 'hit' : 'fault'}">
+                    ${step.status}
+                </td>
+            </tr>
+        `;
+    });
+
+    html += `
+            </tbody>
+        </table>
+    `;
+
+    resultsDiv.innerHTML = html;
+}
+
+function generateRandom() {
+
+    let randomPages = [];
+
+    for(let i = 0; i < 15; i++) {
+        randomPages.push(Math.floor(Math.random() * 10));
+    }
+
+    document.getElementById('referenceString').value = randomPages.join(' ');
+}
+
+function clearAll() {
+
+    document.getElementById('referenceString').value = '';
+    document.getElementById('frames').value = '';
+
+    document.getElementById('results').innerHTML = '';
+    document.getElementById('error').innerHTML = '';
+}
+
+</script>
+
+</body>
+</html>
+
+
